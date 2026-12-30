@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Embed Guide — Honey-Token Tracker</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background:#0f1117; color:#e2e8f0; padding:32px; }
+    h1 { color:#f6c90e; margin-bottom:8px; }
+    .card { background:#1e2435; border:1px solid #2d3748; border-radius:12px; padding:24px; margin:20px 0; }
+    code { background:#0f1117; border:1px solid #374151; border-radius:4px; padding:2px 6px; font-family:monospace; color:#34d399; }
+    pre { background:#0f1117; border:1px solid #374151; border-radius:8px; padding:16px; overflow-x:auto; color:#34d399; font-size:0.85rem; }
+    a { color:#90cdf4; }
+    h2 { color:#cbd5e1; margin-bottom:12px; font-size:1rem; }
+    .step { margin-bottom:24px; }
+    .step-num { background:#f6c90e; color:#0f1117; font-weight:700; border-radius:50%; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; font-size:0.8rem; margin-right:8px; }
+  </style>
+</head>
+<body>
+  <h1>🍯 Honey-Token Embed Guide</h1>
+  <p style="color:#64748b;">Document: <strong style="color:#e2e8f0;">{{ doc_name }}</strong></p>
+
+  <div class="card">
+    <h2>📎 Your Tracking Pixel URL</h2>
+    <code>{{ tracking_url }}</code>
+    <br><br>
+    <p style="color:#94a3b8; font-size:0.85rem;">This URL, when loaded, silently reports the opener's IP address, device info, and timestamp to your server.</p>
+  </div>
+
+  <div class="card">
+    <h2>🗂 How to Embed in Different File Types</h2>
+
+    <div class="step">
+      <span class="step-num">1</span><strong>PDF (via HTML conversion)</strong>
+      <p style="margin-top:8px; color:#94a3b8; font-size:0.85rem;">Add this HTML snippet, then convert to PDF using a tool like wkhtmltopdf:</p>
+      <pre>&lt;img src="{{ tracking_url }}" width="1" height="1" style="display:none" /&gt;</pre>
+      <pre>wkhtmltopdf your_page.html output.pdf</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-num">2</span><strong>Word Document (.docx)</strong>
+      <p style="margin-top:8px; color:#94a3b8; font-size:0.85rem;">Use the embed_in_docx.py script (provided separately) to insert the tracking URL as an invisible external image reference.</p>
+      <pre>python embed_in_docx.py --file mydoc.docx --token-url "{{ tracking_url }}"</pre>
+    </div>
+
+    <div class="step">
+      <span class="step-num">3</span><strong>HTML Document</strong>
+      <p style="margin-top:8px; color:#94a3b8; font-size:0.85rem;">Simply add this anywhere in your HTML:</p>
+      <pre>&lt;img src="{{ tracking_url }}" width="1" height="1" /&gt;</pre>
+    </div>
+  </div>
+
+  <a href="/">← Back to Dashboard</a>
+</body>
+</html>

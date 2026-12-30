@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🍯 Honey-Token Tracker</title>
+  <a href="/logout" style="color:white;">🚪 Logout </a>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .logout-btn{
+  background:#7f1d1d;
+  color:#ffffff;
+  border:1px solid #991b1b;
+  padding:10px 18px;
+  border-radius:8px;
+  font-size:0.9rem;
+  font-weight:600;
+  text-decoration:none;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.logout-btn:hover{
+  background:#991b1b;
+  transform:translateY(-2px);
+  box-shadow:0 0 10px rgba(255,0,0,0.4);
+}
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e, #2d1b69);
+      border-bottom: 1px solid #f6c90e33;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.6rem; color: #f6c90e; letter-spacing: 1px; }
+    header p  { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+    .badge {
+      background: #f6c90e22;
+      border: 1px solid #f6c90e55;
+      color: #f6c90e;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* ── Layout ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+    /* ── Stats row ── */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: #1e2435;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 2.4rem; font-weight: 700; color: #f6c90e; }
+    .stat-card .lbl { font-size: 0.8rem; color: #64748b; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Generate section ── */
+    .card {
+      background: #1e2435;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 { font-size: 1rem; font-weight: 600; color: #cbd5e1; margin-bottom: 16px; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row input {
+      flex: 1;
+      background: #0f1117;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-row input:focus { border-color: #f6c90e; }
+    .btn {
+      background: #f6c90e;
+      color: #0f1117;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-sm {
+      background: #1e3a5f;
+      color: #90cdf4;
+      border: 1px solid #2c5282;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-danger { background: #7f1d1d; color: #fca5a5; border: 1px solid #991b1b; }
+
+    /* ── Result box ── */
+    #result-box {
+      display: none;
+      background: #0f1117;
+      border: 1px solid #f6c90e55;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    #result-box .label { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; }
+    #result-box .url {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #34d399;
+      word-break: break-all;
+    }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #151922;
+      color: #64748b;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #2d3748;
+    }
+    tbody tr { border-bottom: 1px solid #1e2435; transition: background 0.15s; }
+    tbody tr:hover { background: #1e2435; }
+    tbody td { padding: 12px 14px; color: #cbd5e1; }
+    .pill-alert {
+      background: #7f1d1d33;
+      color: #fca5a5;
+      border: 1px solid #991b1b55;
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .empty { text-align: center; padding: 48px; color: #374151; font-size: 0.9rem; }
+
+    /* ── Tokens list ── */
+    .token-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .token-item {
+      background: #0f1117;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      padding: 14px;
+    }
+  
+
+    .token-item .doc-name { font-weight: 600; color: #e2e8f0; font-size: 0.9rem; margin-bottom: 6px; }
+    .token-item .tid { font-family: monospace; font-size: 0.72rem; color: #4b5563; word-break: break-all; }
+    .token-item .date { font-size: 0.75rem; color: #6b7280; margin-top: 6px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+      background: #1e2435; border: 1px solid #2d3748; color: #94a3b8;
+      font-weight: 500; transition: all 0.2s;
+    }
+    .tab.active { background: #f6c90e22; border-color: #f6c90e55; color: #f6c90e; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    footer { text-align: center; padding: 24px; color: #374151; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🍯 Honey-Token Document Tracker</h1>
+    <p>Deception-based cybersecurity — real-time breach detection</p>
+  </div>
+  <span class="badge">🔐 CYBER SECURITY PROJECT</span>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="num">{{ logs | length }}</div>
+      <div class="lbl">Total Access Events</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ tokens | length }}</div>
+      <div class="lbl">Tokens Generated</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ logs | selectattr('ip_address') | map(attribute='ip_address') | list | unique | list | length }}</div>
+      <div class="lbl">Unique IPs Detected</div>
+    </div>
+  </div>
+
+  <!-- Generate Token -->
+  <div class="card">
+    <h2>⚙️ Generate Honey Token</h2>
+    <div class="form-row">
+      <input type="text" id="doc-name" placeholder="Enter document name (e.g. secret_report.pdf)" />
+      <button class="btn" onclick="generateToken()">Generate Token</button>
+    </div>
+    <div id="result-box">
+      <div class="label">📎 Pixel Tracking URL (embed this in your document)</div>
+      <div class="url" id="pixel-url"></div>
+      <div class="label" style="margin-top:12px;">🔗 Tracking URL</div>
+      <div class="url" id="track-url"></div>
+      <div class="label" style="margin-top:12px;">🪙 Token ID</div>
+      <div class="url" id="token-id-display"></div>
+      <p style="margin-top:12px; font-size:0.8rem; color:#64748b;">
+        💡 Embed the Pixel URL as an invisible image inside your PDF or Word doc.
+           When someone opens the document, this server logs their IP, timestamp, and device info.
+      </p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('events')">📋 Access Events</div>
+    <div class="tab" onclick="switchTab('tokens')">🪙 Tokens</div>
+  </div>
+
+  <!-- Access Events Tab -->
+  <div id="tab-events" class="tab-content active card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2>📋 Access Events</h2>
+      {% if logs %}
+      <form method="POST" action="/clear-logs" onsubmit="return confirm('Clear all logs?')">
+        <button type="submit" class="btn-sm btn-danger">🗑 Clear All Logs</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="table-wrap">
+      {% if logs %}
+      <table>
+        <thead>
+          <tr>
+            
+            
+            <th>Document</th>
+            <th>IP Address</th>
+            <th>Timestamp</th>
+            <th>User Agent</th>
+            <th>Location</th>
+            <th>ISP</th>
+            
+            <th>Status</th>
+
+          </tr>
+        </thead>
+        <tbody>
+  {% for log in logs %}
+  <tr>
+
+    <!-- Document -->
+    <td>📄 {{ log.doc_name }}</td>
+
+    <!-- IP -->
+    <td><code>{{ log.ip_address }}</code></td>
+
+    <!-- Time -->
+    <td>
+      <div>{{ log.timestamp }}</div>
+    </td>
+
+    <!-- User Agent -->
+    <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+        title="{{ log.user_agent }}">
+      {{ log.user_agent }}
+    </td>
+
+    <!-- Location -->
+    <td>
+      {{ log.city or 'Unknown' }},
+      {{ log.region or 'Unknown' }},
+      {{ log.country or 'Unknown' }}
+    </td>
+
+    <!-- ISP -->
+    <td>
+      {{ log.isp or 'Unknown' }}
+    </td>
+
+    <!-- Status -->
+    <td><span class="pill-alert">⚠️ ALERT</span></td>
+
+  </tr>
+  {% endfor %}
+</tbody>
+      </table>
+      {% else %}
+      <div class="empty">
+        🕵️ No access events yet. Generate a token, embed it, and open the document to test.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Tokens Tab -->
+  <div id="tab-tokens" class="tab-content card">
+    <h2 style="margin-bottom:16px;">🪙 Generated Tokens</h2>
+    {% if tokens %}
+    <div class="token-grid">
+      {% for tid, info in tokens.items() %}
+      <div class="token-item">
+        <div class="doc-name">📄 {{ info.doc_name }}</div>
+        <div class="tid">{{ tid }}</div>
+        <div class="date">Created: {{ info.created_at }}</div>
+        <div style="margin-top:10px;">
+          <button class="btn-sm" onclick="copyUrl('{{ request.host_url }}track/{{ tid }}/pixel.png')">📋 Copy Pixel URL</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No tokens generated yet.</div>
+    {% endif %}
+  </div>
+  <div id="live-alert" style="
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #7f1d1d;
+  color: #fca5a5;
+  padding: 12px 18px;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  display: none;
+  z-index: 9999;
+  box-shadow: 0 0 10px #7f1d1d88;
+">
+  ⚠️ Intrusion Detected!
+</div>
+<div id="red-alert-screen" style="
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 0, 0, 0.85);
+  color: white;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  font-size: 2rem;
+  font-weight: bold;
+  text-align: center;
+">
+  ⚠️ INTRUSION DETECTED ⚠️
+</div>
+
+
+<audio id="alarmSound" preload="auto" loop>
+  <source src="/static/alarm.wav" type="audio/wav">
+</audio>
+
+</main>
+
+<footer>Honey-Token Document Tracker · Cyber Security Mini Project · 2024</footer>
+<!-- 🔥 Hacker Style Add-on (ADD to your existing file, do NOT replace everything) -->
+
+<style>
+/* 🧑‍💻 Hacker Theme Enhancements */
+body {
+  background: radial-gradient(circle at top, #050505, #000000);
+  color: #00ff9c;
+  font-family: "Courier New", monospace;
+}
+
+header h1 {
+  color: #00ff9c;
+  text-shadow: 0 0 8px #00ff9c;
+}
+
+.stat-card {
+  border: 1px solid #00ff9c55;
+  box-shadow: 0 0 10px #00ff9c22;
+}
+
+.pill-alert {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Terminal effect */
+.terminal {
+  background: #000;
+  border: 1px solid #00ff9c33;
+  padding: 12px;
+  font-size: 0.8rem;
+  height: 120px;
+  overflow-y: auto;
+  margin-top: 20px;
+}
+
+.glow {
+  text-shadow: 0 0 6px #00ff9c;
+}
+@keyframes redBlink {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+.red-blink {
+  animation: redBlink 0.5s infinite;
+}
+</style>
+
+<!-- 🖥️ Add this TERMINAL below stats -->
+<div class="terminal" id="terminal">
+  > System initialized...<br>
+</div>
+
+<script>
+// 🔥 Fake Hacker Terminal Logs
+const terminal = document.getElementById("terminal");
+
+function logMessage(msg) {
+  const line = document.createElement("div");
+  line.innerHTML = "> " + msg;
+  terminal.appendChild(line);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+// Simulate activity
+setInterval(() => {
+  const messages = [
+    "Scanning network...",
+    "Injecting honey token...",
+    "Monitoring access logs...",
+    "Awaiting intrusion...",
+    "Packet received...",
+    "Analyzing IP..."
+  ];
+
+  const random = messages[Math.floor(Math.random() * messages.length)];
+  logMessage(random);
+}, 3000);
+
+let soundUnlocked = false;
+
+// 🔓 Unlock audio on first user interaction
+document.addEventListener("click", function unlockAudio() {
+  const audio = document.getElementById("alarmSound");
+
+  audio.play().then(() => {
+    audio.pause();
+    audio.currentTime = 0;
+    soundUnlocked = true;
+    console.log("✅ Sound unlocked");
+  }).catch(() => {
+    console.log("❌ Audio unlock failed");
+  });
+
+  document.removeEventListener("click", unlockAudio);
+});
+
+// 🔔 Play alarm (STRONG version)
+function playAlarm() {
+  const audio = document.getElementById("alarmSound");
+
+  if (!soundUnlocked) {
+    console.log("⚠️ Click page once to enable sound");
+    return;
+  }
+
+  audio.pause();         // stop old sound
+  audio.currentTime = 0; // reset
+  audio.play().catch(err => {
+    console.log("❌ Play failed:", err);
+  });
+}
+
+// 🛑 Stop alarm (optional)
+function stopAlarm() {
+  const audio = document.getElementById("alarmSound");
+  audio.pause();
+  audio.currentTime = 0;
+}
+</script>
+
+<!-- OPTIONAL: make table glow -->
+<style>
+table tbody tr:hover {
+  background: #001a12;
+}
+</style>
+
+
+<script>
+async function generateToken() {
+  const name = document.getElementById('doc-name').value.trim();
+  if (!name) { alert('Please enter a document name.'); return; }
+
+  const res = await fetch('/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ doc_name: name })
+  });
+  const data = await res.json();
+
+  document.getElementById('pixel-url').textContent = data.pixel_url;
+  document.getElementById('track-url').textContent = data.tracking_url;
+  document.getElementById('token-id-display').textContent = data.token_id;
+  document.getElementById('result-box').style.display = 'block';
+
+  setTimeout(() => location.reload(), 1000);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function copyUrl(url) {
+  navigator.clipboard.writeText(url).then(() => alert('Copied: ' + url));
+}
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  {% for log in logs %}
+    (function() {
+      const utc = "{{ log.timestamp }}";
+      const ist = new Date(utc).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour12: true
+      });
+      const el = document.getElementById("ist-{{ loop.index }}");
+      if (el) el.innerText = "IST: " + ist;
+    })();
+  {% endfor %}
+});
+</script>
+<script>
+let lastLogCount = {{ logs | length }};
+
+
+
+// 🚨 Show popup
+function showAlert() {
+  const box = document.getElementById("live-alert");
+  box.style.display = "block";
+
+  setTimeout(() => {
+    box.style.display = "none";
+  }, 4000);
+}
+
+// 🔄 Check for new logs every 5 seconds
+setInterval(() => {
+  fetch('/api/logs')
+    .then(res => res.json())
+    .then(data => {
+      if (data.length > lastLogCount) {
+        lastLogCount = data.length;
+
+        // Trigger alert
+        playAlarm();
+        showAlert();
+        
+
+        // Optional: auto refresh table
+        setTimeout(() => location.reload(), 2000);
+      }
+    });
+}, 5000);
+</script>
+
+</body>
+</html>
