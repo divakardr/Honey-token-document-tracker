@@ -3,12 +3,6 @@
 **Cyber Security Mini Project**
 > Deception-based security — embeds invisible tracking tokens into documents to detect unauthorized access in real-time.
 
-**Team Members:**
-- Sakthi Balaji K — 412623149020
-- Divakar DR — 412623149003
-- Rakhul Prakkash G — 412623149015
-
----
 
 ## 📁 Project Structure
 
